@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gustavo Libano — Sistemas que o negócio usa todo dia</title>
+<meta name="description" content="Crio sistemas que os negócios usam todo dia. Entendo a operação, encontro onde o tempo se perde e construo a ferramenta que resolve. / I build systems businesses use every day.">
+<meta name="color-scheme" content="dark">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,600..900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+/* ============================================================
+   TOKENS — azul e verde são o mesmo espectro, ligados pelo ciano.
+   azul = estrutura · verde = o que está vivo e funcionando
+   ============================================================ */
+:root{
+  --void:#05070a;
+  --surface:#0a0e14;
+  --surface-2:#0f151e;
+  --hairline:#1b2330;
+  --hairline-2:#243040;
+
+  --blue:#2e7dff;
+  --cyan:#17c9e0;
+  --green:#22e08c;
+
+  --text:#eaf0f7;
+  --text-2:#97a7bb;
+  --text-3:#616e80;
+
+  --f-display:'Archivo','Helvetica Neue',Arial,sans-serif;
+  --f-body:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --f-mono:'JetBrains Mono',ui-monospace,'SF Mono',Consolas,monospace;
+
+  --rail-w:230px;
+}
+
+@property --angle{ syntax:'<angle>'; initial-value:0deg; inherits:false; }
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--void);
+  color:var(--text);
+  font-family:var(--f-body);
+  font-size:17px;
+  line-height:1.68;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+::selection{background:var(--blue);color:#fff;}
+a{color:var(--text);text-decoration:none;}
+:focus-visible{outline:2px solid var(--cyan);outline-offset:3px;border-radius:3px;}
+
+h1,h2,h3{font-family:var(--f-display);font-weight:800;font-stretch:112%;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;}
+p{text-wrap:pretty;}
+.label{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.14em;text-transform:uppercase;color:var(--text-3);}
+
+/* ---------- troca de idioma (funciona sem JavaScript) ---------- */
+html[data-lang="pt"] body [lang="en"]{display:none !important;}
+html[data-lang="en"] body [lang="pt-BR"]{display:none !important;}
+
+/* ---------- revelação: visível por padrão; JS só refina ---------- */
+.js .rv{opacity:0;transform:translateY(18px);}
+.js .rv.on{opacity:1;transform:none;transition:opacity .65s cubic-bezier(.16,.84,.32,1),transform .65s cubic-bezier(.16,.84,.32,1);}
+.js .stagger > *:nth-child(2).on{transition-delay:.07s;}
+.js .stagger > *:nth-child(3).on{transition-delay:.14s;}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto;}
+  .js .rv{opacity:1;transform:none;}
+  *{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;}
+}
+
+/* ============================================================
+   RAIL lateral
+   ============================================================ */
+.rail{
+  position:fixed;left:0;top:0;bottom:0;width:var(--rail-w);
+  padding:34px 0 34px 30px;display:none;flex-direction:column;justify-content:space-between;
+  z-index:60;border-right:1px solid var(--hairline);background:linear-gradient(180deg,var(--void),#070a10);
+}
+@media (min-width:1120px){ .rail{display:flex;} body{padding-left:var(--rail-w);} }
+
+.mark{display:flex;align-items:center;gap:11px;}
+.mark-glyph{
+  position:relative;width:32px;height:32px;border-radius:9px;flex:none;
+  background:var(--surface-2);display:grid;place-items:center;
+  font-family:var(--f-mono);font-size:14px;color:var(--text);
+}
+.mark-glyph::before{
+  content:"";position:absolute;inset:-1px;border-radius:10px;z-index:-1;
+  background:conic-gradient(from var(--angle),var(--blue),var(--cyan),var(--green),var(--blue));
+  animation:spin 8s linear infinite;
+}
+@keyframes spin{to{--angle:360deg;}}
+.mark-name{font-family:var(--f-mono);font-size:12px;letter-spacing:.04em;color:var(--text-2);line-height:1.45;}
+
+.rail-nav{display:flex;flex-direction:column;gap:2px;position:relative;padding-left:22px;}
+.rail-track{position:absolute;left:4px;top:6px;bottom:6px;width:2px;border-radius:2px;background:var(--hairline-2);overflow:hidden;}
+.rail-fill{position:absolute;inset:0;transform-origin:top;transform:scaleY(var(--scroll,0));background:linear-gradient(180deg,var(--blue),var(--cyan) 55%,var(--green));}
+.rail-nav a{
+  font-family:var(--f-mono);font-size:12.5px;letter-spacing:.05em;color:var(--text-3);
+  padding:8px 0;display:flex;gap:10px;align-items:baseline;transition:color .25s ease;
+}
+.rail-nav a em{font-style:normal;color:var(--hairline-2);transition:color .25s ease;}
+.rail-nav a:hover,.rail-nav a.active{color:var(--text);}
+.rail-nav a.active em{color:var(--green);}
+
+/* alternador de idioma */
+.lang{display:inline-flex;border:1px solid var(--hairline-2);border-radius:8px;overflow:hidden;background:var(--surface);}
+.lang button{
+  appearance:none;border:0;background:transparent;cursor:pointer;
+  font-family:var(--f-mono);font-size:11.5px;letter-spacing:.08em;color:var(--text-3);
+  padding:7px 12px;transition:color .2s ease,background .2s ease;
+}
+.lang button[aria-pressed="true"]{color:var(--void);background:linear-gradient(120deg,var(--cyan),var(--green));font-weight:500;}
+.lang button:hover[aria-pressed="false"]{color:var(--text);}
+
+.topbar{
+  position:sticky;top:0;z-index:70;display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 20px;background:rgba(5,7,10,.9);backdrop-filter:blur(12px);border-bottom:1px solid var(--hairline);
+}
+@media (min-width:1120px){ .topbar{display:none;} }
+
+/* ============================================================
+   ESTRUTURA
+   ============================================================ */
+.shell{padding:0 24px;}
+@media (min-width:700px){ .shell{padding:0 56px;} }
+.inner{max-width:940px;}
+
+section{padding:92px 0;border-top:1px solid var(--hairline);}
+.sec-head{margin-bottom:14px;}
+h2{font-size:clamp(29px,4.2vw,42px);}
+.sec-lead{color:var(--text-2);font-size:17px;max-width:60ch;margin-top:12px;}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero{position:relative;padding:clamp(64px,10vw,116px) 0 84px;border-top:none;overflow:hidden;}
+#field{
+  position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.6;
+  mask-image:linear-gradient(180deg,#000 0%,#000 52%,transparent 92%);
+  -webkit-mask-image:linear-gradient(180deg,#000 0%,#000 52%,transparent 92%);
+}
+.hero > .shell{position:relative;z-index:1;}
+.hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px;}
+.chip{
+  display:inline-flex;align-items:center;gap:9px;font-family:var(--f-mono);font-size:11.5px;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--text-2);
+  background:var(--surface);border:1px solid var(--hairline-2);padding:7px 13px;border-radius:100px;
+}
+.beacon{width:6px;height:6px;border-radius:50%;background:var(--green);flex:none;position:relative;}
+.beacon::after{content:"";position:absolute;inset:0;border-radius:50%;background:var(--green);animation:beacon 2.4s ease-out infinite;}
+@keyframes beacon{0%{opacity:.7;transform:scale(1);}100%{opacity:0;transform:scale(3.6);}}
+
+.hero h1{font-size:clamp(38px,7.2vw,78px);font-weight:900;font-stretch:118%;margin-bottom:26px;max-width:17ch;}
+.hero h1 .grad{background:linear-gradient(100deg,var(--blue) 0%,var(--cyan) 46%,var(--green) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.hero-sub{font-size:clamp(17px,2vw,20px);color:var(--text-2);max-width:56ch;}
+
+.hero-facts{display:flex;flex-wrap:wrap;margin-top:46px;border:1px solid var(--hairline);border-radius:11px;overflow:hidden;background:var(--surface);}
+.fact{flex:1 1 210px;padding:18px 22px;border-right:1px solid var(--hairline);min-width:0;}
+.fact:last-child{border-right:none;}
+.fact dt{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--text-3);margin-bottom:5px;}
+.fact dd{font-size:15.5px;color:var(--text);}
+@media (max-width:680px){ .fact{flex:1 1 100%;border-right:none;border-bottom:1px solid var(--hairline);} .fact:last-child{border-bottom:none;} }
+
+/* ============================================================
+   PAINÉIS
+   ============================================================ */
+.panels{display:flex;flex-direction:column;gap:20px;margin-top:42px;}
+.panel{position:relative;isolation:isolate;background:var(--surface);border-radius:14px;padding:30px;}
+.panel > *{position:relative;z-index:2;}
+.panel::after{
+  content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;z-index:1;
+  background:linear-gradient(160deg,var(--hairline-2),var(--hairline) 60%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  transition:background .4s ease;pointer-events:none;
+}
+.panel:hover::after{
+  background:
+    radial-gradient(380px circle at var(--mx,50%) var(--my,0%),var(--blue),transparent 62%),
+    linear-gradient(160deg,var(--hairline-2),var(--hairline) 60%);
+}
+.panel::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;z-index:0;opacity:0;
+  background:radial-gradient(460px circle at var(--mx,50%) var(--my,0%),rgba(46,125,255,.10),transparent 60%);
+  transition:opacity .35s ease;pointer-events:none;
+}
+.panel:hover::before{opacity:1;}
+
+.panel-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+.idx{font-family:var(--f-mono);font-size:12px;color:var(--text-3);letter-spacing:.1em;}
+.status{
+  display:inline-flex;align-items:center;gap:7px;font-family:var(--f-mono);font-size:10.5px;
+  letter-spacing:.1em;text-transform:uppercase;padding:5px 11px;border-radius:5px;
+  color:var(--green);background:color-mix(in oklab,var(--green) 12%,transparent);
+  border:1px solid color-mix(in oklab,var(--green) 32%,transparent);
+}
+.status.blue{color:#8ab4ff;background:color-mix(in oklab,var(--blue) 13%,transparent);border-color:color-mix(in oklab,var(--blue) 34%,transparent);}
+.status.cold{color:var(--text-2);background:var(--surface-2);border-color:var(--hairline-2);}
+.panel h3{font-size:clamp(22px,2.7vw,29px);margin-bottom:20px;font-stretch:106%;}
+
+.panel-grid{display:grid;grid-template-columns:1fr;gap:26px;}
+.panel-grid > *{min-width:0;}
+@media (min-width:880px){ .panel-grid{grid-template-columns:1.3fr .8fr;gap:38px;} }
+
+.block + .block{margin-top:20px;}
+.block h4{font-family:var(--f-mono);font-size:10.5px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px;}
+.block p{color:var(--text-2);font-size:16px;}
+.block p strong{color:var(--text);font-weight:500;}
+
+.spec{background:var(--surface-2);border:1px solid var(--hairline);border-radius:10px;padding:16px 18px;}
+.spec dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;font-family:var(--f-mono);font-size:12.5px;}
+.spec dt{color:var(--text-3);letter-spacing:.05em;}
+.spec dd{color:var(--text-2);text-align:right;overflow-wrap:anywhere;}
+.spec dd b{color:var(--text);font-weight:500;}
+.stack-line{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;}
+.tech{font-family:var(--f-mono);font-size:11px;color:var(--text-2);border:1px solid var(--hairline-2);border-radius:5px;padding:4px 9px;background:var(--void);}
+.tech.hi{color:var(--green);border-color:color-mix(in oklab,var(--green) 34%,transparent);}
+
+.outcome{
+  margin-top:18px;padding:14px 16px;border-radius:9px;
+  background:linear-gradient(90deg,color-mix(in oklab,var(--green) 8%,transparent),transparent);
+  border-left:2px solid var(--green);font-size:15px;color:var(--text);
+}
+.outcome span.t{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--green);margin-bottom:6px;}
+
+/* quadro "o que ele vê / o que nunca vê" */
+.gate{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px;}
+@media (min-width:640px){ .gate{grid-template-columns:1fr 1fr;} }
+.gate-col{border:1px solid var(--hairline);border-radius:11px;padding:18px 20px;background:var(--surface-2);min-width:0;}
+.gate-col.open{border-color:color-mix(in oklab,var(--green) 30%,transparent);}
+.gate-col h5{font-family:var(--f-mono);font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;color:var(--text-2);}
+.gate-col.open h5{color:var(--green);}
+.gate-col ul{list-style:none;display:flex;flex-direction:column;gap:9px;}
+.gate-col li{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--text);}
+.gate-col.shut li{color:var(--text-3);text-decoration:line-through;text-decoration-color:var(--hairline-2);}
+.gate-col li .ic{flex:none;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;font-size:10px;font-family:var(--f-mono);}
+.gate-col.open li .ic{background:color-mix(in oklab,var(--green) 18%,transparent);color:var(--green);}
+.gate-col.shut li .ic{background:var(--hairline);color:var(--text-3);}
+
+.repo{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-family:var(--f-mono);font-size:12.5px;color:var(--cyan);border-bottom:1px solid color-mix(in oklab,var(--cyan) 35%,transparent);padding-bottom:2px;}
+.repo:hover{color:var(--green);border-color:var(--green);}
+
+/* cards compactos */
+.compact{display:grid;grid-template-columns:1fr;gap:14px;margin-top:20px;}
+@media (min-width:820px){ .compact{grid-template-columns:repeat(3,1fr);} }
+.mini{background:var(--surface);border:1px solid var(--hairline);border-radius:12px;padding:24px;display:flex;flex-direction:column;gap:12px;min-width:0;transition:border-color .3s ease,transform .3s ease;}
+.mini:hover{border-color:var(--hairline-2);transform:translateY(-2px);}
+.mini h4{font-family:var(--f-display);font-weight:700;font-stretch:106%;font-size:19px;line-height:1.2;}
+.mini p{font-size:15px;color:var(--text-2);flex:1;}
+.mini .panel-top{margin-bottom:0;}
+
+/* ============================================================
+   MÉTODO
+   ============================================================ */
+.method{margin-top:40px;}
+.mstep{display:grid;grid-template-columns:52px 1fr;gap:18px;padding:26px 0;border-bottom:1px solid var(--hairline);}
+.mstep:last-child{border-bottom:none;}
+.mstep > *{min-width:0;}
+.mstep .n{font-family:var(--f-mono);font-size:12.5px;color:var(--text-3);letter-spacing:.08em;padding-top:5px;}
+.mstep h3{font-family:var(--f-body);font-weight:600;font-size:19px;letter-spacing:0;font-stretch:normal;margin-bottom:6px;}
+.mstep p{color:var(--text-2);font-size:16px;max-width:58ch;}
+
+/* ============================================================
+   STACK
+   ============================================================ */
+.matrix{margin-top:34px;border:1px solid var(--hairline);border-radius:12px;overflow:hidden;}
+.mrow{display:grid;grid-template-columns:1fr;gap:8px;padding:18px 22px;border-bottom:1px solid var(--hairline);background:var(--surface);}
+.mrow:last-child{border-bottom:none;}
+.mrow > *{min-width:0;}
+@media (min-width:760px){ .mrow{grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start;} }
+.mrow .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan);padding-top:4px;}
+.mrow .v{display:flex;flex-wrap:wrap;gap:7px;}
+
+/* ============================================================
+   CONTATO / RODAPÉ
+   ============================================================ */
+.links{display:flex;flex-direction:column;margin-top:32px;border-top:1px solid var(--hairline);}
+.links a{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 4px;
+  border-bottom:1px solid var(--hairline);font-size:16px;color:var(--text-2);
+  transition:color .25s ease,padding-left .25s ease;
+}
+.links a .who{font-family:var(--f-mono);font-size:15px;overflow-wrap:anywhere;}
+.links a:hover{color:var(--text);padding-left:12px;}
+.links a .arrow{color:var(--text-3);transition:color .25s ease,transform .25s ease;flex:none;}
+.links a:hover .arrow{color:var(--green);transform:translateX(4px);}
+
+footer{padding:42px 0 60px;border-top:1px solid var(--hairline);}
+.foot-row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;}
+.note{margin-top:20px;font-size:13px;color:var(--text-3);max-width:70ch;line-height:1.7;}
+</style>
+</head>
+<body>
+
+<!-- ================= RAIL ================= -->
+<aside class="rail">
+  <div>
+    <div class="mark">
+      <span class="mark-glyph">G</span>
+      <span class="mark-name">gustavo<br>libano</span>
+    </div>
+  </div>
+
+  <nav class="rail-nav" aria-label="Seções">
+    <div class="rail-track"><div class="rail-fill"></div></div>
+    <a href="#projetos" data-rail="projetos"><em>01</em><span lang="pt-BR">Projetos</span><span lang="en">Projects</span></a>
+    <a href="#metodo" data-rail="metodo"><em>02</em><span lang="pt-BR">Como eu trabalho</span><span lang="en">How I work</span></a>
+    <a href="#ferramentas" data-rail="ferramentas"><em>03</em><span lang="pt-BR">Ferramentas</span><span lang="en">Tools</span></a>
+    <a href="#contato" data-rail="contato"><em>04</em><span lang="pt-BR">Contato</span><span lang="en">Contact</span></a>
+  </nav>
+
+  <div class="lang" role="group" aria-label="Idioma / Language">
+    <button type="button" data-set-lang="pt" aria-pressed="true">PT-BR</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</aside>
+
+<!-- ================= TOPBAR ================= -->
+<div class="topbar">
+  <div class="mark"><span class="mark-glyph">G</span><span class="mark-name">gustavo libano</span></div>
+  <div class="lang" role="group" aria-label="Idioma / Language">
+    <button type="button" data-set-lang="pt" aria-pressed="true">PT-BR</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+  </div>
+</div>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <canvas id="field" aria-hidden="true"></canvas>
+  <div class="shell">
+    <div class="inner">
+      <div class="hero-meta">
+        <span class="chip"><span class="beacon"></span><span lang="pt-BR">Sistemas funcionando hoje</span><span lang="en">Systems running today</span></span>
+        <span class="chip"><span lang="pt-BR">Sistemas · Aplicativos · Automação</span><span lang="en">Systems · Apps · Automation</span></span>
+      </div>
+
+      <h1>
+        <span lang="pt-BR">Eu crio sistemas que o negócio <span class="grad">usa todo dia.</span></span>
+        <span lang="en">I build systems a business <span class="grad">uses every day.</span></span>
+      </h1>
+
+      <p class="hero-sub" lang="pt-BR">Entendo como o trabalho acontece de verdade, encontro onde o tempo se perde e construo a ferramenta que resolve. Da primeira conversa até estar rodando no dia a dia.</p>
+      <p class="hero-sub" lang="en">I learn how the work actually happens, find where time gets lost, and build the tool that fixes it. From the first conversation to running every day.</p>
+
+      <dl class="hero-facts">
+        <div class="fact">
+          <dt><span lang="pt-BR">Foco</span><span lang="en">Focus</span></dt>
+          <dd><span lang="pt-BR">O cliente</span><span lang="en">The client</span></dd>
+        </div>
+        <div class="fact">
+          <dt><span lang="pt-BR">Formação</span><span lang="en">Education</span></dt>
+          <dd><span lang="pt-BR">Análise e Desenvolvimento de Sistemas</span><span lang="en">Systems Analysis and Development</span></dd>
+        </div>
+        <div class="fact">
+          <dt><span lang="pt-BR">Domínio</span><span lang="en">Field</span></dt>
+          <dd><span lang="pt-BR">Pessoas e gestão</span><span lang="en">People and management</span></dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PROJETOS ================= -->
+<section id="projetos">
+  <div class="shell">
+    <div class="inner">
+      <div class="sec-head">
+        <span class="label"><span lang="pt-BR">01 — Projetos</span><span lang="en">01 — Projects</span></span>
+        <h2 class="rv"><span lang="pt-BR">O que eu já construí</span><span lang="en">What I have built</span></h2>
+        <p class="sec-lead rv" lang="pt-BR">Cada projeto abaixo tem a mesma estrutura: qual era o problema, o que eu fiz e o que mudou depois. Nomes de clientes ficam de fora.</p>
+        <p class="sec-lead rv" lang="en">Every project below follows the same structure: what the problem was, what I made, and what changed afterwards. Client names are left out.</p>
+      </div>
+
+      <div class="panels">
+
+        <!-- 01 -->
+        <article class="panel rv">
+          <div class="panel-top">
+            <span class="idx">01</span>
+            <span class="status"><span class="beacon"></span><span lang="pt-BR">Ativo · 2 clientes</span><span lang="en">Active · 2 clients</span></span>
+          </div>
+          <h3><span lang="pt-BR">Catálogo digital e controle de pedidos</span><span lang="en">Digital catalog and order control</span></h3>
+          <div class="panel-grid">
+            <div>
+              <div class="block">
+                <h4><span lang="pt-BR">O problema</span><span lang="en">The problem</span></h4>
+                <p lang="pt-BR">O pedido chegava como mensagem solta: um texto corrido, um áudio, a foto de uma lista escrita à mão. Alguém precisava ler tudo e digitar de novo. O que passava batido só aparecia no fim do mês, na diferença do estoque.</p>
+                <p lang="en">Orders arrived as loose messages: a block of text, a voice note, a photo of a handwritten list. Someone had to read it all and type it in again. Whatever slipped through only showed up at month end, in the stock gap.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">O que eu fiz</span><span lang="en">What I made</span></h4>
+                <p lang="pt-BR">Duas partes que conversam entre si: uma página onde o cliente escolhe os produtos e fecha o pedido sozinho, e um painel onde o dono vê <strong>tudo o que entrou, já organizado</strong>.</p>
+                <p lang="en">Two halves that talk to each other: a page where the customer picks products and places the order themselves, and a panel where the owner sees <strong>everything that came in, already organised</strong>.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">Por que funciona</span><span lang="en">Why it works</span></h4>
+                <p lang="pt-BR">O pedido já nasce separado — produto, quantidade e valor cada um no seu lugar. Ninguém precisa decifrar mensagem nem redigitar nada, então a conferência deixa de existir como tarefa.</p>
+                <p lang="en">The order is born already split — product, quantity and price each in its own place. Nobody has to decode a message or retype anything, so double-checking stops being a task at all.</p>
+              </div>
+            </div>
+            <div>
+              <div class="spec">
+                <dl>
+                  <dt><span lang="pt-BR">O que é</span><span lang="en">What it is</span></dt>
+                  <dd><b><span lang="pt-BR">Produto meu</span><span lang="en">My own product</span></b></dd>
+                  <dt><span lang="pt-BR">Quem usa</span><span lang="en">Used by</span></dt>
+                  <dd><span lang="pt-BR">Distribuição e varejo</span><span lang="en">Distribution and retail</span></dd>
+                  <dt><span lang="pt-BR">Partes</span><span lang="en">Parts</span></dt>
+                  <dd><span lang="pt-BR">Catálogo + painel</span><span lang="en">Catalog + panel</span></dd>
+                  <dt><span lang="pt-BR">Situação</span><span lang="en">Status</span></dt>
+                  <dd><b><span lang="pt-BR">Ativo · 2 clientes</span><span lang="en">Active · 2 clients</span></b></dd>
+                </dl>
+                <div class="stack-line">
+                  <span class="tech hi"><span lang="pt-BR">Sistema web</span><span lang="en">Web system</span></span>
+                  <span class="tech"><span lang="pt-BR">Painel de gestão</span><span lang="en">Management panel</span></span>
+                  <span class="tech">WhatsApp</span>
+                </div>
+              </div>
+              <div class="outcome">
+                <span class="t"><span lang="pt-BR">Resultado</span><span lang="en">Result</span></span>
+                <span lang="pt-BR">Dois negócios usando hoje. O pedido chega pronto pra separar, não pra decifrar.</span>
+                <span lang="en">Two businesses using it today. The order arrives ready to pick, not ready to decode.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 02 -->
+        <article class="panel rv">
+          <div class="panel-top">
+            <span class="idx">02</span>
+            <span class="status"><span class="beacon"></span><span lang="pt-BR">Ativo · 1 cliente próprio</span><span lang="en">Active · 1 own client</span></span>
+          </div>
+          <h3><span lang="pt-BR">Aplicativo de vendas e compras que funciona sem internet</span><span lang="en">A sales and purchases app that works with no internet</span></h3>
+          <div class="panel-grid">
+            <div>
+              <div class="block">
+                <h4><span lang="pt-BR">O problema</span><span lang="en">The problem</span></h4>
+                <p lang="pt-BR">Anotar uma venda ou uma compra precisa acontecer na hora em que acontece. Se o sistema trava quando a internet cai, ele para de ser usado no mesmo dia — e o caderno volta pro balcão.</p>
+                <p lang="en">Writing down a sale or a purchase has to happen the moment it happens. If the system freezes when the connection drops, people stop using it that same day — and the paper notebook comes back to the counter.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">O que eu fiz</span><span lang="en">What I made</span></h4>
+                <p lang="pt-BR">Um aplicativo que se instala no celular e guarda tudo <strong>no próprio aparelho</strong>. Sem sinal, continua funcionando normalmente. Quando a conexão volta, ele acerta tudo sozinho.</p>
+                <p lang="en">An app that installs on the phone and keeps everything <strong>on the device itself</strong>. With no signal it keeps working normally. When the connection comes back, it reconciles on its own.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">Por que funciona</span><span lang="en">Why it works</span></h4>
+                <p lang="pt-BR">A internet virou um detalhe, não uma exigência. Nenhuma venda fica esperando resposta de servidor pra ser confirmada — ela já está salva no instante em que foi anotada.</p>
+                <p lang="en">The internet became a detail, not a requirement. No sale waits on a server reply to be confirmed — it is already saved the instant it is written down.</p>
+              </div>
+            </div>
+            <div>
+              <div class="spec">
+                <dl>
+                  <dt><span lang="pt-BR">O que é</span><span lang="en">What it is</span></dt>
+                  <dd><b><span lang="pt-BR">Produto meu</span><span lang="en">My own product</span></b></dd>
+                  <dt><span lang="pt-BR">Onde roda</span><span lang="en">Runs on</span></dt>
+                  <dd><span lang="pt-BR">Celular</span><span lang="en">Phone</span></dd>
+                  <dt><span lang="pt-BR">Onde salva</span><span lang="en">Saves to</span></dt>
+                  <dd><span lang="pt-BR">No aparelho</span><span lang="en">The device</span></dd>
+                  <dt><span lang="pt-BR">Internet</span><span lang="en">Internet</span></dt>
+                  <dd><b><span lang="pt-BR">Opcional</span><span lang="en">Optional</span></b></dd>
+                </dl>
+                <div class="stack-line">
+                  <span class="tech hi">PWA</span><span class="tech">Service Worker</span><span class="tech">IndexedDB</span>
+                </div>
+              </div>
+              <div class="outcome">
+                <span class="t"><span lang="pt-BR">Resultado</span><span lang="en">Result</span></span>
+                <span lang="pt-BR">Em uso hoje. A venda é registrada na hora, com ou sem internet.</span>
+                <span lang="en">In use today. The sale gets recorded right away, with or without internet.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 03 -->
+        <article class="panel rv">
+          <div class="panel-top">
+            <span class="idx">03</span>
+            <span class="status blue"><span lang="pt-BR">Pronta</span><span lang="en">Ready</span></span>
+          </div>
+          <h3><span lang="pt-BR">Sistema para revenda de veículos: clientes, estoque e atendimento</span><span lang="en">A used-car dealership system: clients, stock and service</span></h3>
+          <div class="panel-grid">
+            <div>
+              <div class="block">
+                <h4><span lang="pt-BR">O problema</span><span lang="en">The problem</span></h4>
+                <p lang="pt-BR">Uma revenda precisa de três coisas ao mesmo tempo: saber quem são os clientes, saber o que tem no pátio e responder rápido no WhatsApp. Só que colocar um assistente automático perto do estoque significa colocá-lo ao lado de quanto a loja pagou em cada carro.</p>
+                <p lang="en">A dealership needs three things at once: knowing who the customers are, knowing what is on the lot, and answering fast on WhatsApp. But putting an automatic assistant next to the stock means putting it next to what the shop paid for each car.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">O que eu fiz</span><span lang="en">What I made</span></h4>
+                <p lang="pt-BR">Sistema com cadastro de clientes, controle de estoque e um assistente que responde no WhatsApp. E uma decisão no meio do caminho: o assistente <strong>não é proibido de falar o que não deve — ele nunca recebe essa informação</strong>.</p>
+                <p lang="en">A system with a client registry, stock control and an assistant that answers on WhatsApp. Plus one decision at the core: the assistant <strong>is not forbidden from saying the wrong thing — it never receives that information at all</strong>.</p>
+              </div>
+
+              <div class="gate">
+                <div class="gate-col open">
+                  <h5><span lang="pt-BR">O que o assistente enxerga</span><span lang="en">What the assistant can see</span></h5>
+                  <ul>
+                    <li><span class="ic">✓</span><span lang="pt-BR">Modelo do carro</span><span lang="en">Car model</span></li>
+                    <li><span class="ic">✓</span><span lang="pt-BR">Ano</span><span lang="en">Year</span></li>
+                    <li><span class="ic">✓</span><span lang="pt-BR">Quilometragem</span><span lang="en">Mileage</span></li>
+                    <li><span class="ic">✓</span><span lang="pt-BR">Preço de venda</span><span lang="en">Sale price</span></li>
+                  </ul>
+                </div>
+                <div class="gate-col shut">
+                  <h5><span lang="pt-BR">O que nunca chega até ele</span><span lang="en">What never reaches it</span></h5>
+                  <ul>
+                    <li><span class="ic">✕</span><span lang="pt-BR">Quanto a loja pagou</span><span lang="en">What the shop paid</span></li>
+                    <li><span class="ic">✕</span><span lang="pt-BR">Margem de lucro</span><span lang="en">Profit margin</span></li>
+                    <li><span class="ic">✕</span><span lang="pt-BR">Preço mínimo aceito</span><span lang="en">Lowest accepted price</span></li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="spec">
+                <dl>
+                  <dt><span lang="pt-BR">O que é</span><span lang="en">What it is</span></dt>
+                  <dd><b><span lang="pt-BR">Sistema completo</span><span lang="en">Complete system</span></b></dd>
+                  <dt><span lang="pt-BR">Partes</span><span lang="en">Parts</span></dt>
+                  <dd><span lang="pt-BR">Clientes · Estoque</span><span lang="en">Clients · Stock</span></dd>
+                  <dt><span lang="pt-BR">Atendimento</span><span lang="en">Service</span></dt>
+                  <dd>WhatsApp</dd>
+                  <dt><span lang="pt-BR">Situação</span><span lang="en">Status</span></dt>
+                  <dd><b><span lang="pt-BR">Pronta</span><span lang="en">Ready</span></b></dd>
+                </dl>
+                <div class="stack-line">
+                  <span class="tech hi"><span lang="pt-BR">Dado sensível isolado</span><span lang="en">Sensitive data isolated</span></span>
+                  <span class="tech"><span lang="pt-BR">Cadastro</span><span lang="en">Registry</span></span>
+                  <span class="tech"><span lang="pt-BR">Estoque</span><span lang="en">Stock</span></span>
+                </div>
+              </div>
+              <div class="outcome">
+                <span class="t"><span lang="pt-BR">Resultado</span><span lang="en">Result</span></span>
+                <span lang="pt-BR">Pronta para entrar em operação. A informação que não pode vazar não está lá pra vazar.</span>
+                <span lang="en">Ready to go live. The information that must not leak is not there to leak.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 04 -->
+        <article class="panel rv">
+          <div class="panel-top">
+            <span class="idx">04</span>
+            <span class="status blue"><span lang="pt-BR">Pronta</span><span lang="en">Ready</span></span>
+          </div>
+          <h3><span lang="pt-BR">Agendamento por WhatsApp que também entende áudio</span><span lang="en">WhatsApp booking that understands voice notes too</span></h3>
+          <div class="panel-grid">
+            <div>
+              <div class="block">
+                <h4><span lang="pt-BR">O problema</span><span lang="en">The problem</span></h4>
+                <p lang="pt-BR">Numa barbearia, quem marca o horário é a mesma pessoa que está com a máquina na mão. E boa parte dos clientes não digita: manda áudio. Qualquer automação que só leia texto resolve metade do problema.</p>
+                <p lang="en">In a barbershop, the person booking appointments is the same person holding the clippers. And a good share of customers do not type: they send voice notes. Any automation that only reads text solves half the problem.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">O que eu fiz</span><span lang="en">What I made</span></h4>
+                <p lang="pt-BR">Um sistema que recebe a mensagem, <strong>escuta o áudio</strong>, entende o que a pessoa quer, mostra os horários livres e marca — sem ninguém parar o atendimento pra responder.</p>
+                <p lang="en">A system that receives the message, <strong>listens to the voice note</strong>, understands what the person wants, offers the open slots and books it — without anyone stopping mid-haircut to reply.</p>
+              </div>
+              <div class="block">
+                <h4><span lang="pt-BR">Por que funciona</span><span lang="en">Why it works</span></h4>
+                <p lang="pt-BR">Áudio e texto seguem o mesmo caminho por dentro. E preço, horário e serviço ficam num lugar que <strong>o próprio dono muda</strong> — reajustar a tabela não depende de mim.</p>
+                <p lang="en">Voice and text follow the same path inside. And prices, hours and services live somewhere <strong>the owner changes directly</strong> — updating the price list does not depend on me.</p>
+              </div>
+            </div>
+            <div>
+              <div class="spec">
+                <dl>
+                  <dt><span lang="pt-BR">O que é</span><span lang="en">What it is</span></dt>
+                  <dd><b><span lang="pt-BR">Sistema completo</span><span lang="en">Complete system</span></b></dd>
+                  <dt><span lang="pt-BR">Entende</span><span lang="en">Understands</span></dt>
+                  <dd><span lang="pt-BR">Texto e áudio</span><span lang="en">Text and voice</span></dd>
+                  <dt><span lang="pt-BR">Quem altera</span><span lang="en">Who edits</span></dt>
+                  <dd><b><span lang="pt-BR">O próprio dono</span><span lang="en">The owner</span></b></dd>
+                  <dt><span lang="pt-BR">Situação</span><span lang="en">Status</span></dt>
+                  <dd><b><span lang="pt-BR">Pronta</span><span lang="en">Ready</span></b></dd>
+                </dl>
+                <div class="stack-line">
+                  <span class="tech hi">Node.js</span><span class="tech">Twilio</span><span class="tech">Claude API</span><span class="tech">Whisper</span><span class="tech">SQLite</span>
+                </div>
+              </div>
+              <div class="outcome">
+                <span class="t"><span lang="pt-BR">Resultado</span><span lang="en">Result</span></span>
+                <span lang="pt-BR">Pronta para o primeiro cliente. O horário é marcado sem interromper quem está atendendo.</span>
+                <span lang="en">Ready for its first client. Appointments get booked without interrupting whoever is serving.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- compactos -->
+      <div class="sec-head" style="margin-top:54px;">
+        <span class="label"><span lang="pt-BR">Outros projetos</span><span lang="en">Other projects</span></span>
+      </div>
+      <div class="compact stagger">
+
+        <article class="mini rv">
+          <div class="panel-top">
+            <span class="idx">05 · 2024</span>
+          </div>
+          <h4><span lang="pt-BR">Consulta de pedidos pelo WhatsApp</span><span lang="en">Order status over WhatsApp</span></h4>
+          <div class="panel-top">
+            <span class="status"><span lang="pt-BR">Resultados efetivos</span><span lang="en">Delivered results</span></span>
+            <span class="status cold"><span lang="pt-BR">Descontinuada</span><span lang="en">Discontinued</span></span>
+          </div>
+          <p lang="pt-BR">Numa operação de distribuição, o vendedor descobria o status do pedido digitando a matrícula — e recebia junto a placa do caminhão, a transportadora e o contato. Acabou com a espera por alguém consultar planilha. Entregou o resultado e depois foi descontinuada.</p>
+          <p lang="en">In a distribution operation, the rep found the order status by typing its number — and got the truck plate, the carrier and the contact along with it. It ended the wait for someone to look up a spreadsheet. It delivered the result and was later discontinued.</p>
+          <div class="stack-line">
+            <span class="tech">Python</span><span class="tech">Flask</span><span class="tech">Twilio</span><span class="tech">Pandas</span>
+          </div>
+          <a class="repo" href="https://github.com/GustavoLibano/ConectaDistribuicao" target="_blank" rel="noopener"><span lang="pt-BR">Ver o código ↗</span><span lang="en">See the code ↗</span></a>
+        </article>
+
+        <article class="mini rv">
+          <div class="panel-top"><span class="idx">06</span></div>
+          <h4><span lang="pt-BR">Presença digital para loja de roupas</span><span lang="en">Digital presence for a clothing store</span></h4>
+          <div class="panel-top">
+            <span class="status"><span class="beacon"></span><span lang="pt-BR">Ativo · 1 cliente próprio em teste</span><span lang="en">Active · 1 own client in testing</span></span>
+          </div>
+          <p lang="pt-BR">A loja pagava todo mês só por postagem em rede social, sem site e sem saber quanto aquilo virava venda. Montei um canal próprio, com as peças e contato direto — onde dá pra ver o que realmente entra.</p>
+          <p lang="en">The store paid every month just for social media posts, with no site and no idea how much of it turned into sales. I set up a channel of its own, with the pieces and direct contact — where you can actually see what comes in.</p>
+          <div class="stack-line">
+            <span class="tech"><span lang="pt-BR">Site próprio</span><span lang="en">Own site</span></span><span class="tech">WhatsApp</span>
+          </div>
+        </article>
+
+        <article class="mini rv">
+          <div class="panel-top"><span class="idx">07</span></div>
+          <h4><span lang="pt-BR">Site para empresa de mudanças</span><span lang="en">Site for a moving company</span></h4>
+          <div class="panel-top">
+            <span class="status blue">MVP</span>
+          </div>
+          <p lang="pt-BR">Uma empresa que dependia só de indicação de conhecido. Fiz um site com os serviços, o que diferencia o trabalho dela e um caminho direto pra pedir orçamento a qualquer hora.</p>
+          <p lang="en">A company that depended entirely on word of mouth. I built a site with its services, what sets its work apart, and a direct path to request a quote at any hour.</p>
+          <div class="stack-line">
+            <span class="tech"><span lang="pt-BR">Site próprio</span><span lang="en">Own site</span></span><span class="tech"><span lang="pt-BR">Orçamento</span><span lang="en">Quotes</span></span>
+          </div>
+        </article>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= MÉTODO ================= -->
+<section id="metodo">
+  <div class="shell">
+    <div class="inner">
+      <div class="sec-head">
+        <span class="label"><span lang="pt-BR">02 — Como eu trabalho</span><span lang="en">02 — How I work</span></span>
+        <h2 class="rv"><span lang="pt-BR">Primeiro eu entendo a operação</span><span lang="en">First I understand the operation</span></h2>
+        <p class="sec-lead rv" lang="pt-BR">São quatro etapas, sempre nessa ordem. Cada uma existe pra evitar um erro que eu já vi acontecer.</p>
+        <p class="sec-lead rv" lang="en">Four steps, always in this order. Each one exists to avoid a mistake I have watched happen.</p>
+      </div>
+
+      <div class="method">
+        <div class="mstep rv">
+          <span class="n">01</span>
+          <div>
+            <h3><span lang="pt-BR">Sentar com quem faz o trabalho</span><span lang="en">Sit with the people doing the work</span></h3>
+            <p lang="pt-BR">Antes de programar qualquer coisa, eu acompanho como o dia funciona. Quase todo pedido de sistema descreve a solução que a pessoa imaginou, não o problema que ela tem de verdade — e construir a solução errada custa caro pros dois lados.</p>
+            <p lang="en">Before writing any code, I follow how the day actually runs. Almost every request for a system describes the solution someone pictured, not the problem they really have — and building the wrong solution is expensive for both sides.</p>
+          </div>
+        </div>
+        <div class="mstep rv">
+          <span class="n">02</span>
+          <div>
+            <h3><span lang="pt-BR">Mostrar funcionando cedo</span><span lang="en">Show it working early</span></h3>
+            <p lang="pt-BR">No lugar de um documento longo, uma versão que já funciona. É muito mais rápido descobrir o que faltou usando do que lendo — e quem vai operar consegue opinar sobre algo concreto, não sobre uma promessa.</p>
+            <p lang="en">Instead of a long document, a version that already works. It is far faster to find what is missing by using it than by reading about it — and the people who will operate it can react to something real, not to a promise.</p>
+          </div>
+        </div>
+        <div class="mstep rv">
+          <span class="n">03</span>
+          <div>
+            <h3><span lang="pt-BR">Deixar o controle com o dono</span><span lang="en">Leave the controls with the owner</span></h3>
+            <p lang="pt-BR">Preço, horário, serviço e mensagem ficam num lugar que o próprio cliente altera. Se cada reajuste depender de me chamar, o sistema envelhece na primeira mudança e vira um problema no lugar de uma ferramenta.</p>
+            <p lang="en">Prices, hours, services and messages live somewhere the client edits directly. If every change depends on calling me, the system ages at the first price update and becomes a problem instead of a tool.</p>
+          </div>
+        </div>
+        <div class="mstep rv">
+          <span class="n">04</span>
+          <div>
+            <h3><span lang="pt-BR">Voltar depois que entrou no ar</span><span lang="en">Come back after it goes live</span></h3>
+            <p lang="pt-BR">O ajuste que importa é o que o uso mostrou, não o que eu imaginei no começo. Sistema entregue e nunca mais revisitado é um sistema abandonado com passos a mais.</p>
+            <p lang="en">The adjustment that matters is the one real use revealed, not the one I guessed at the start. A system delivered and never revisited is an abandoned system with extra steps.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FERRAMENTAS ================= -->
+<section id="ferramentas">
+  <div class="shell">
+    <div class="inner">
+      <div class="sec-head">
+        <span class="label"><span lang="pt-BR">03 — Ferramentas</span><span lang="en">03 — Tools</span></span>
+        <h2 class="rv"><span lang="pt-BR">Com o que eu construo</span><span lang="en">What I build with</span></h2>
+        <p class="sec-lead rv" lang="pt-BR">Esta parte é técnica, e tudo bem se os nomes não disserem nada pra você — ela está aqui pra quem é da área conferir.</p>
+        <p class="sec-lead rv" lang="en">This part is technical, and it is fine if the names mean nothing to you — it is here for the people in the field to check.</p>
+      </div>
+
+      <div class="matrix rv">
+        <div class="mrow">
+          <div class="k"><span lang="pt-BR">Linguagens</span><span lang="en">Languages</span></div>
+          <div class="v"><span class="tech hi">Python</span><span class="tech hi">JavaScript</span><span class="tech">Node.js</span><span class="tech">Java</span><span class="tech">SQL</span></div>
+        </div>
+        <div class="mrow">
+          <div class="k"><span lang="pt-BR">Sites e sistemas</span><span lang="en">Sites and systems</span></div>
+          <div class="v"><span class="tech">FastAPI</span><span class="tech">Flask</span><span class="tech">Next.js</span><span class="tech">Tailwind CSS</span><span class="tech">PWA</span></div>
+        </div>
+        <div class="mrow">
+          <div class="k"><span lang="pt-BR">Dados</span><span lang="en">Data</span></div>
+          <div class="v"><span class="tech">PostgreSQL</span><span class="tech">SQLite</span><span class="tech">IndexedDB</span><span class="tech">Pandas</span><span class="tech">Power BI</span><span class="tech">Excel · VBA</span></div>
+        </div>
+        <div class="mrow">
+          <div class="k"><span lang="pt-BR">Inteligência artificial</span><span lang="en">Artificial intelligence</span></div>
+          <div class="v"><span class="tech hi">Claude API</span><span class="tech">OpenAI Whisper</span><span class="tech">Twilio</span><span class="tech">WhatsApp Cloud API</span></div>
+        </div>
+        <div class="mrow">
+          <div class="k"><span lang="pt-BR">Publicação</span><span lang="en">Hosting</span></div>
+          <div class="v"><span class="tech">Vercel</span><span class="tech">Netlify</span><span class="tech">Cloudflare Pages</span><span class="tech">GitHub Pages</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTATO ================= -->
+<section id="contato">
+  <div class="shell">
+    <div class="inner">
+      <div class="sec-head">
+        <span class="label"><span lang="pt-BR">04 — Contato</span><span lang="en">04 — Contact</span></span>
+        <h2 class="rv"><span lang="pt-BR">Onde me encontrar</span><span lang="en">Where to find me</span></h2>
+      </div>
+
+      <div class="links rv">
+        <a href="mailto:gustavolleandro@outlook.com">
+          <span class="who">gustavolleandro@outlook.com</span><span class="arrow">→</span>
+        </a>
+        <a href="https://github.com/GustavoLibano" target="_blank" rel="noopener">
+          <span class="who">github.com/GustavoLibano</span><span class="arrow">↗</span>
+        </a>
+        <a href="https://linkedin.com/in/gustavolibano" target="_blank" rel="noopener">
+          <span class="who">linkedin.com/in/gustavolibano</span><span class="arrow">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="shell">
+    <div class="inner">
+      <div class="foot-row">
+        <span class="label">Gustavo Libano</span>
+        <span class="label"><span lang="pt-BR">Atualizado em set/2026</span><span lang="en">Updated sep/2026</span></span>
+      </div>
+      <p class="note" lang="pt-BR">Nomes de clientes ficam de fora por confidencialidade. Cada projeto descreve o que foi construído e o que mudou na operação depois — não são números auditados por terceiros.</p>
+      <p class="note" lang="en">Client names are left out for confidentiality. Each project describes what was built and what changed in the operation afterwards — these are not third-party audited figures.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+
+  /* ---------- 0. Idioma ---------- */
+  var LANGS = {pt:'pt-BR', en:'en'};
+  function store(k,v){ try{ if(v===undefined) return localStorage.getItem(k); localStorage.setItem(k,v); }catch(e){ return null; } }
+  function setLang(code){
+    if(!LANGS[code]) code = 'pt';
+    root.setAttribute('data-lang', code);
+    root.setAttribute('lang', LANGS[code]);
+    var btns = document.querySelectorAll('[data-set-lang]');
+    for(var i=0;i<btns.length;i++){
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-set-lang') === code ? 'true' : 'false');
+    }
+    store('gl-lang', code);
+  }
+  var saved = store('gl-lang');
+  if (saved) setLang(saved);
+  else if ((navigator.language || 'pt').toLowerCase().indexOf('pt') !== 0) setLang('en');
+
+  document.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-set-lang]') : null;
+    if (b) setLang(b.getAttribute('data-set-lang'));
+  });
+
+  /* ---------- 1. Campo de pontos no topo ---------- */
+  var canvas = document.getElementById('field');
+  if (canvas && canvas.getContext) {
+    var ctx = canvas.getContext('2d', {alpha:true});
+    var pts = [], W = 0, H = 0, dpr = 1, GAP = 26, raf = null, t0 = performance.now();
+    var pointer = {x:-999, y:-999, on:false};
+
+    function build(){
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var r = canvas.getBoundingClientRect();
+      W = r.width; H = r.height;
+      if (!W || !H) return;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      pts.length = 0;
+      for (var y = GAP; y < H; y += GAP)
+        for (var x = GAP; x < W + GAP; x += GAP)
+          pts.push({x:x, y:y, d:Math.sqrt(x*x + y*y*1.4)});
+    }
+
+    function frame(now){
+      var t = (now - t0) / 1000, wave = t * 190;
+      ctx.clearRect(0, 0, W, H);
+      for (var i = 0; i < pts.length; i++){
+        var p = pts[i];
+        var phase = ((p.d - wave) % 620 + 620) % 620;
+        var crest = phase < 150 ? Math.pow(1 - phase / 150, 2.2) : 0;
+        var near = 0;
+        if (pointer.on){
+          var dx = p.x - pointer.x, dy = p.y - pointer.y, d2 = dx*dx + dy*dy;
+          if (d2 < 26000) near = 1 - d2 / 26000;
+        }
+        var e = Math.min(1, crest + near * 0.85);
+        var a = 0.17 + e * 0.74;
+        var g = Math.round(125 + e * 99), b = Math.round(255 - e * 115), rr = Math.round(46 - e * 12);
+        var s = e > 0.55 ? 2.4 : 1.6;
+        ctx.fillStyle = 'rgba(' + rr + ',' + g + ',' + b + ',' + a.toFixed(3) + ')';
+        ctx.fillRect(p.x - s/2, p.y - s/2, s, s);
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    function stop(){ if (raf){ cancelAnimationFrame(raf); raf = null; } }
+    function start(){ if (!raf && !reduce) raf = requestAnimationFrame(frame); }
+
+    build();
+    if (reduce) requestAnimationFrame(function(n){ frame(n); stop(); });
+    else start();
+
+    var rt;
+    window.addEventListener('resize', function(){ clearTimeout(rt); rt = setTimeout(build, 160); });
+
+    var hero = canvas.parentElement;
+    hero.addEventListener('pointermove', function(e){
+      var r = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - r.left; pointer.y = e.clientY - r.top; pointer.on = true;
+    });
+    hero.addEventListener('pointerleave', function(){ pointer.on = false; });
+
+    if ('IntersectionObserver' in window){
+      new IntersectionObserver(function(en){ en[0].isIntersecting ? start() : stop(); }, {threshold:0}).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', function(){ document.hidden ? stop() : start(); });
+  }
+
+  /* ---------- 2. Luz seguindo o ponteiro ---------- */
+  var panels = document.querySelectorAll('.panel');
+  for (var i = 0; i < panels.length; i++){
+    (function(el){
+      el.addEventListener('pointermove', function(e){
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    })(panels[i]);
+  }
+
+  /* ---------- 3. Revelação por rolagem ---------- */
+  if ('IntersectionObserver' in window){
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if (en.isIntersecting){ en.target.classList.add('on'); io.unobserve(en.target); }
+      });
+    }, {threshold:0.1, rootMargin:'0px 0px -60px 0px'});
+    document.querySelectorAll('.rv').forEach(function(el){ io.observe(el); });
+  } else {
+    document.querySelectorAll('.rv').forEach(function(el){ el.classList.add('on'); });
+  }
+
+  /* ---------- 4. Progresso e seção ativa ---------- */
+  var ticking = false;
+  function progress(){
+    var max = root.scrollHeight - window.innerHeight;
+    root.style.setProperty('--scroll', max > 0 ? (window.scrollY / max).toFixed(4) : 0);
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){ if (!ticking){ ticking = true; requestAnimationFrame(progress); } }, {passive:true});
+  progress();
+
+  if ('IntersectionObserver' in window){
+    var links = {};
+    document.querySelectorAll('.rail-nav a').forEach(function(a){ links[a.dataset.rail] = a; });
+    var so = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        var a = links[en.target.id];
+        if (a && en.isIntersecting){
+          Object.keys(links).forEach(function(k){ links[k].classList.remove('active'); });
+          a.classList.add('active');
+        }
+      });
+    }, {rootMargin:'-45% 0px -50% 0px'});
+    ['projetos','metodo','ferramentas','contato'].forEach(function(id){
+      var s = document.getElementById(id); if (s) so.observe(s);
+    });
+  }
+})();
+</script>
+
+</body>
+</html>

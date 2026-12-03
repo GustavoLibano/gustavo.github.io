@@ -55,3 +55,10 @@ A compilação copia apenas index.html, styles.css e app.js para public/. config
 Não hospede conteúdos premium estáticos dentro de uma pasta pública do Netlify. Não compartilhe secret keys nem o token do webhook. Use e-mail verificado para login. Configure domínio autorizado e SMTP antes de entregar a clientes. Para escala, acrescentar monitoramento/reconciliação via API da Kiwify.
 
 Referências: https://supabase.com/docs/guides/auth/auth-email-passwordless ; https://docs.netlify.com/build/functions/get-started/ ; https://ajuda.kiwify.com.br/pt-br/article/como-funcionam-os-webhooks-2ydtgl/
+## Primeiro guia completo (Guarda-roupa em Ordem)
+- Leitor editorial sem exercícios, quizzes ou checklist obrigatório.
+- Seis capítulos longos com diagramas fixos (armazenados somente no leitor frontend), capa ilustrada, navegação e progresso local por usuário.
+- Conteúdo dos capítulos armazenado APENAS no Supabase protegido por RLS. O material premium de publicação está em um documento privado no Drive do proprietário; ele NÃO deve ser copiado para este repositório.
+- Depois de executar o SQL privado no editor Supabase, verificar `select position,title,published from public.guide_lessons where product_slug='guarda' order by position;` e confirmar seis linhas.
+- A vitrine original está no diretório `guias-interativos`, mas seu deploy Netlify Drop não recebe commits automaticamente.
+- Ainda é necessário testar compra real Kiwify -> entitlement -> biblioteca e atualizar capa que mencione exercícios/atividades para refletir o formato somente leitura.

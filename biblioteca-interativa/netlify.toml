@@ -10,3 +10,5 @@
 # Do not omit KIWIFY_WEBHOOK_TOKEN or SUPABASE_SECRET_KEY.
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,LIBRARY_SITE_URL"
+  # Only public client-side key, NOT a payment or service secret.
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "sb_publishable_UjE8vsU595T6jRsQikOWIA_HuhXjSEE"

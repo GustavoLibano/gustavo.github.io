@@ -1,14 +1,12 @@
 [build]
-  command = "mkdir -p public && cp index.html styles.css app.js config.js public/"
+  command = "mkdir -p public && cp index.html styles.css app.js public/"
   publish = "public"
   functions = "netlify/functions"
 
 [functions]
   node_bundler = "esbuild"
 
-# These are PUBLIC location URLs intentionally present in client-side code.
-# Do not omit KIWIFY_WEBHOOK_TOKEN or SUPABASE_SECRET_KEY.
+# SUPABASE_URL e LIBRARY_SITE_URL são URLs públicas, não segredos.
+# Não excluir chaves privadas (SUPABASE_SECRET_KEY, KIWIFY_WEBHOOK_TOKEN).
 [build.environment]
   SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,LIBRARY_SITE_URL"
-  # Only public client-side key, NOT a payment or service secret.
-  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "sb_publishable_UjE8vsU595T6jRsQikOWIA_HuhXjSEE"

@@ -16,9 +16,16 @@ const productIds = {
   natal: process.env.KIWIFY_PRODUCT_NATAL_ID,
   ia: process.env.KIWIFY_PRODUCT_IA_ID,
 };
-const json = (body,status=200) => new Response(JSON.stringify(body),{
- status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}
-});
+const json = (body,status=200) => {
+ // Apenas status e categoria, sem dados pessoais, payloads ou credenciais.
+ console.info("kiwify_webhook_result", JSON.stringify({
+   http_status: status,
+   result: body?.event || body?.ignored || body?.error || "unknown"
+ }));
+ return new Response(JSON.stringify(body),{
+   status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}
+ });
+};
 function validSignature(raw,signature,secret){
  if(typeof signature!=="string"||!/^[a-f0-9]{40}$/i.test(signature))return false;
  const actual=Buffer.from(signature.toLowerCase(),"hex");

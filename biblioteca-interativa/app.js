@@ -10,14 +10,23 @@ const catalog={
   ia:{title:"IA na prática: prepare-se para 2027",icon:"✨",desc:"Prompts, validação e fluxos"}
 };
 const $=id=>document.getElementById(id);
-const config=window.APRENDA_SUPABASE||{};
-const ready=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url||"")
-  && /^(sb_publishable_|eyJ)/.test(config.publishableKey||"");
+let config={};
+let ready=false;
 let client, lastSession, refreshLock=false;
 const show=(id,on)=>$(id).classList.toggle("hidden",!on);
 function clean(s){return String(s==null?"":s);}
 function el(tag,cls,content){const node=document.createElement(tag);if(cls)node.className=cls;if(content!==undefined)node.textContent=clean(content);return node;}
 async function load(){
+ // Buscar configurações PÚBLICAS somente em tempo de execução (nunca no build).
+ try{
+   const response=await fetch("/api/public-config",{cache:"no-store"});
+   if(response.ok){
+     const data=await response.json();
+     config={url:String(data.url||""),publishableKey:String(data.publishableKey||"")};
+     ready=/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(config.url)
+       && /^(sb_publishable_|eyJ)/.test(config.publishableKey);
+   }
+ }catch(error){console.warn("Falha ao carregar configuração pública",error);}
  if(!ready){show("setup",true);return;}
  client=createClient(config.url,config.publishableKey,{auth:{detectSessionInUrl:true,persistSession:true,autoRefreshToken:true}});
  const {data:{session},error}=await client.auth.getSession();

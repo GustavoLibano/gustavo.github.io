@@ -52,7 +52,7 @@ async function sendInvite(email){
 export default async function handler(request){
  if(request.method!=="POST")return json({error:"method_not_allowed"},405);
  const secret=process.env.KIWIFY_WEBHOOK_TOKEN;
- if(!secret||secret.length<24||!process.env.SUPABASE_URL||!process.env.SUPABASE_SECRET_KEY) {
+ if(!secret||secret.length<8||!process.env.SUPABASE_URL||!process.env.SUPABASE_SECRET_KEY) {
     return json({error:"not_configured"},503);
  }
  const raw=await request.text();

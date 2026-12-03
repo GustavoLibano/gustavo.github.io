@@ -1,7 +1,7 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const catalog={
-  guarda:{title:"Guarda-roupa em Ordem",icon:"👕",desc:"Organização por frequência, dobras e manutenção"},
+  guarda:{title:"Guarda-roupa em Ordem",icon:"👕",desc:"Um guia completo e ilustrado para organizar e manter seu guarda-roupa"},
   carro:{title:"Carro limpo, sem improviso",icon:"🚗",desc:"Cuidados de limpeza e conservação"},
   fps:{title:"FPS sem achismo",icon:"🎮",desc:"Medição e otimização consciente"},
   excel:{title:"Excel que resolve",icon:"📈",desc:"Planilhas práticas com exercícios"},
@@ -71,30 +71,17 @@ async function refresh(){
  }finally{refreshLock=false;}
 }
 async function openGuide(id){
- const host=$("lesson-view");host.classList.remove("hidden");host.replaceChildren(el("p","quiet","Carregando aulas autorizadas..."));
- try {
-   // RLS no Supabase: sem uma compra ativa NENHUMA aula paga retorna dados.
-   const {data,error}=await client.from("guide_lessons")
-      .select("position,title,content_json").eq("product_slug",id).eq("published",true).order("position");
-   if(error)throw error;
-   host.replaceChildren(el("h2",null,catalog[id]?.title||"Meu guia"));
-   if(!data?.length){
-     host.append(el("p","quiet","Ainda não há aulas publicadas neste guia. Se o produto foi vendido, fale com o suporte informado na compra."));
-   }else for(const lesson of data){
-     const box=el("article","lesson");
-     box.append(el("h3",null,"Aula "+lesson.position+" · "+lesson.title));
-     const body=lesson.content_json||{};
-     if(body.text)box.append(el("p",null,body.text));
-     if(Array.isArray(body.steps)){
-       const list=el("ol");for(const s of body.steps)list.append(el("li",null,s));
-       box.append(list);
-     }
-     if(body.tip)box.append(el("p","quiet","Dica: "+body.tip));
-     host.append(box);
-   }
-   host.scrollIntoView({behavior:"smooth",block:"start"});
+ if(!client||!lastSession?.user)return;
+ try{
+  const {showGuideReader}=await import("./reader.js");
+  await showGuideReader({
+   client,slug:id,product:catalog[id],user:lastSession.user,
+   onExit:()=>{show("library",true);show("reader",false);}
+  });
  }catch(error){
-   host.replaceChildren(el("p","quiet","Não foi possível carregar as aulas. Verifique sua conexão e tente novamente."));console.error(error);
+  console.error("Falha ao abrir guia",error);
+  const host=$("lesson-view");host.classList.remove("hidden");
+  host.replaceChildren(el("p","quiet","Não foi possível abrir o leitor. Atualize a página e tente novamente."));
  }
 }
 $("login-form").addEventListener("submit",async e=>{

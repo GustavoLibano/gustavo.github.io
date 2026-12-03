@@ -33,7 +33,7 @@ Não ative vendas até resolver estes itens.
 Configure apenas nas variáveis de ambiente do SEGUNDO site Netlify:
 - SUPABASE_URL: Project URL
 - SUPABASE_SECRET_KEY: chave moderna sb_secret_... do Supabase, somente servidor
-- KIWIFY_WEBHOOK_TOKEN: token aleatório de pelo menos 24 caracteres, usado também na Kiwify
+- KIWIFY_WEBHOOK_TOKEN: token gerado automaticamente pela Kiwify no formulário do webhook (normalmente 11 caracteres)
 - KIWIFY_PRODUCT_GUARDA_ID: ID exato do produto cadastrado
 - LIBRARY_SITE_URL: URL pública do segundo site
 - KIWIFY_STORE_ID: ID exato da loja Kiwify (opcional)

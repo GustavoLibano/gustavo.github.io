@@ -6,5 +6,7 @@ window.GUIA_CHECKOUT = {
   fps: "",
   excel: "",
   guarda: "",
-  tenis: ""
+  tenis: "",
+  natal: "",
+  ia: ""
 };

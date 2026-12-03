@@ -4,6 +4,6 @@
    NUNCA inserir service_role ou token Kiwify aqui.
 */
 window.APRENDA_SUPABASE = {
-  url: "COLOQUE_AQUI_A_URL_PUBLICA_SUPABASE",
+  url: "https://gcxokznzqsibgbkvxpqa.supabase.co",
   publishableKey: "sb_publishable_UjE8vsU595T6jRsQikOWIA_HuhXjSEE"
 };

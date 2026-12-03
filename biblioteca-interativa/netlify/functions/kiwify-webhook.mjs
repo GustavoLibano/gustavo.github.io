@@ -73,7 +73,19 @@ export default async function handler(request){
  const productId=String(event?.Product?.product_id||"");
  const slug=Object.entries(productIds).find(([,value])=>value&&value===productId)?.[0];
  const email=typeof event?.Customer?.email==="string"?event.Customer.email.trim().toLowerCase():"";
- if(!orderId||!slug)return json({ok:true,ignored:"unknown_product_or_order"});
+ if(!orderId||!slug){
+   // Diagnóstico sem e-mail, ID de compra, ID de produto ou payload de cliente.
+   console.info("kiwify_webhook_diagnostic",JSON.stringify({
+     event_type:eventType,
+     order_status:String(event?.order_status||""),
+     has_order_id:Boolean(orderId),
+     has_product_id:Boolean(productId),
+     guarda_id_configured:Boolean(productIds.guarda),
+     product_id_matched:Boolean(slug),
+     looks_like_example_product:event?.Product?.product_name==="Example product"
+   }));
+   return json({ok:true,ignored:"unknown_product_or_order"});
+ }
  // Opcional: reforça a validação para não aceitar outra loja mesmo com token comprometido.
  if(process.env.KIWIFY_STORE_ID && event.store_id!==process.env.KIWIFY_STORE_ID) {
    return json({error:"unexpected_store"},403);

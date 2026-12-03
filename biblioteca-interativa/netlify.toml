@@ -5,3 +5,8 @@
 
 [functions]
   node_bundler = "esbuild"
+
+# These are PUBLIC location URLs intentionally present in client-side code.
+# Do not omit KIWIFY_WEBHOOK_TOKEN or SUPABASE_SECRET_KEY.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "SUPABASE_URL,LIBRARY_SITE_URL"

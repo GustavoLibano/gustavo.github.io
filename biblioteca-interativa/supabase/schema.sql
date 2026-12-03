@@ -76,3 +76,27 @@ grant execute on function public.apply_kiwify_entitlement(text,text,text,text) t
 
 -- Dados exemplo de publicação: nenhum guia completo será disponibilizado
 -- antes da revisão editorial e dos testes de pagamento.
+
+-- Cancelamento por ID da compra, mesmo que o evento venha sem Customer.email.
+-- Uma revogação sem compra correspondente não cria um registro fictício.
+create or replace function public.revoke_kiwify_entitlement(
+  p_order_id text, p_status text
+) returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if p_order_id is null or length(p_order_id) < 5
+     or p_status not in ('refunded','charged_back') then
+    raise exception 'invalid revocation';
+  end if;
+  update public.entitlements
+    set status = case
+      when status = 'charged_back' then status
+      else p_status end,
+    updated_at = now()
+    where order_id = p_order_id;
+end $$;
+revoke all on function public.revoke_kiwify_entitlement(text,text) from PUBLIC, anon, authenticated;
+grant execute on function public.revoke_kiwify_entitlement(text,text) to service_role;

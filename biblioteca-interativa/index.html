@@ -1,0 +1,18 @@
+<!doctype html><html lang="pt-BR"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102b24">
+<title>Biblioteca | Aprenda Fazendo</title>
+<meta name="robots" content="noindex,nofollow"><link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="header"><div class="wrap header-inner">
+<a class="logo" href="./"><span class="logo-box">a.</span><span>aprenda<br>fazendo</span></a>
+<div class="header-actions"><span class="pill">BIBLIOTECA INTERATIVA</span><button id="logout" type="button" class="text-button hidden">Sair da conta ↗</button></div>
+</div></header>
+<main class="wrap">
+ <section class="hero"><span class="eyebrow">SUA ÁREA DE APRENDIZADO</span><h1>Seu próximo passo<br><i>começa aqui.</i></h1><p>Entre com o e-mail usado no checkout da Kiwify. Enviaremos um link de acesso — sem necessidade de criar ou lembrar uma senha.</p></section>
+ <section id="setup" class="panel hidden"><h2>Plataforma em configuração</h2><p>O banco ainda não está conectado. O administrador precisa adicionar a URL pública e a chave publicável do Supabase no arquivo de configuração. Nenhuma compra é solicitada aqui.</p></section>
+ <section id="login" class="panel hidden"><span class="panel-label">ACESSO À BIBLIOTECA</span><h2>Entre com seu e-mail</h2><p>Use exatamente o mesmo e-mail informado na compra.</p><form id="login-form"><label for="email">E-mail</label><div class="input-row"><input id="email" type="email" autocomplete="email" required placeholder="voce@exemplo.com"><button type="submit">Receber meu link ↗</button></div></form><p role="status" aria-live="polite" id="login-result" class="status"></p><div class="quiet">Seu link expira e só pode ser usado uma vez. Não compartilhamos o conteúdo com quem não possui uma compra válida.</div></section>
+ <section id="library" class="hidden"><div class="library-head"><div><span class="panel-label">MEUS GUIAS</span><h2>O que você vai aprender hoje?</h2><p id="account-email"></p></div><button type="button" class="outline" id="refresh">Atualizar biblioteca ↻</button></div><div id="my-products" class="products"></div><p class="quiet">Uma compra recém-confirmada pode levar alguns instantes para aparecer. Se necessário, atualize a biblioteca.</p><section id="lesson-view" class="lesson-view hidden" aria-live="polite"></section></section>
+ <section class="notes"><div><strong>Você comprou e não encontrou o guia?</strong><p>Confira se entrou com o mesmo e-mail do pedido. Caso o acesso não apareça, entre em contato pelo canal de suporte informado na confirmação de compra.</p></div><a href="https://aprenda-fazendo.netlify.app/" rel="noopener">Ver todos os guias ↗</a></section>
+</main><footer><div class="wrap"><span>Aprenda Fazendo — biblioteca digital</span><span>Acesso individual por compra validada</span></div></footer>
+<script src="config.js"></script><script type="module" src="app.js"></script></body></html>

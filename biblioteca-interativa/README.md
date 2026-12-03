@@ -20,7 +20,7 @@ Não ative vendas até resolver estes itens.
 1. No seu projeto Supabase abra SQL Editor > New query.
 2. Execute todo o arquivo supabase/schema.sql uma vez.
 3. Em Connect ou Project Settings > API, encontre Project URL e Publishable key (ou anon pública).
-4. Preencha somente esses dois dados públicos em config.js. Nunca coloque service_role, secret key ou token Kiwify no frontend ou GitHub.
+4. A biblioteca lê os dois valores públicos em tempo de execução de /api/public-config. Não é necessário nem recomendado editar config.js. Nunca coloque a chave secreta ou token Kiwify no GitHub.
 
 ## Passo 2 — Segundo site Netlify
 1. Add new project > Import an existing project > GitHub > GustavoLibano/gustavo.github.io.
@@ -31,7 +31,8 @@ Não ative vendas até resolver estes itens.
 
 ## Passo 3 — Segredos da Netlify
 Configure apenas nas variáveis de ambiente do SEGUNDO site Netlify:
-- SUPABASE_URL: Project URL
+- SUPABASE_URL: Project URL (pública; usada pela função de configuração em tempo de execução)
+- SUPABASE_PUBLISHABLE_KEY: chave pública sb_publishable_... (nova variável; escopo Functions, não marcada como secret)
 - SUPABASE_SECRET_KEY: chave moderna sb_secret_... do Supabase, somente servidor
 - KIWIFY_WEBHOOK_TOKEN: token gerado automaticamente pela Kiwify no formulário do webhook (normalmente 11 caracteres)
 - KIWIFY_PRODUCT_GUARDA_ID: ID exato do produto cadastrado
@@ -46,6 +47,9 @@ Teste a liberação com seu e-mail, o login e a remoção do acesso ao reembolsa
 
 ## Como preencher conteúdo pago no Supabase
 Na tabela public.guide_lessons insira product_slug (guarda, carro, fps, excel, tenis, natal ou ia), position, title, content_json e published. Exemplo content_json: {"text":"Conteúdo revisado da aula","steps":["Etapa 1","Etapa 2"],"tip":"Dica"}. A RLS impede acesso sem compra ativa do mesmo produto. Somente marque published=true quando o material tiver sido revisado.
+
+## Problema de secret scanning no deploy
+A compilação copia apenas index.html, styles.css e app.js para public/. config.js foi substituído por arquivo legado sem dados. A função /api/public-config envia Project URL e Publishable key somente em tempo de execução, a partir das variáveis de ambiente SUPABASE_URL e SUPABASE_PUBLISHABLE_KEY com escopo Functions. Não desligar SECRETS_SCAN_ENABLED; não colocar SUPABASE_SECRET_KEY e KIWIFY_WEBHOOK_TOKEN nos arquivos da pasta pública.
 
 ## Segurança
 Não hospede conteúdos premium estáticos dentro de uma pasta pública do Netlify. Não compartilhe secret keys nem o token do webhook. Use e-mail verificado para login. Configure domínio autorizado e SMTP antes de entregar a clientes. Para escala, acrescentar monitoramento/reconciliação via API da Kiwify.

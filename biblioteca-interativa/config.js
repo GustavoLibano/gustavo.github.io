@@ -5,5 +5,5 @@
 */
 window.APRENDA_SUPABASE = {
   url: "COLOQUE_AQUI_A_URL_PUBLICA_SUPABASE",
-  publishableKey: "COLOQUE_AQUI_A_CHAVE_PUBLICAVEL"
+  publishableKey: "sb_publishable_UjE8vsU595T6jRsQikOWIA_HuhXjSEE"
 };

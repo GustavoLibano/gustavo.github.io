@@ -1,14 +1,14 @@
 # Aprenda Fazendo — vitrine de pré-lançamento
 
 ## O que está implementado
-Site estático responsivo com cinco cards, filtros por assunto, demonstrações interativas, quizzes respondidos com feedback, exemplos simples de cálculo para FPS e Excel e simulação de categorias de organização. Não pede cartão e os links de compra ficam desabilitados enquanto não forem cadastrados.
+Site estático responsivo com sete cards, filtros por assunto, demonstrações interativas, quizzes respondidos com feedback, exemplos simples de cálculo para FPS e Excel e simulação de categorias de organização. Não pede cartão e os links de compra ficam desabilitados enquanto não forem cadastrados.
 
 **Não é uma loja comercial concluída.** Os 30 módulos completos estão apenas planejados em um documento editorial privado. São necessárias produção e validação das aulas, checkout, proteção de acesso, políticas legais e suporte antes de cobrar.
 
 ## Estrutura
 - index.html — homepage e modais das prévias
 - styles.css — identidade visual responsiva
-- app.js — conteúdo das 5 prévias e atividades
+- app.js — conteúdo das 7 prévias e atividades
 - config.js — locais para links verificados de checkout
 - LANCAMENTO_ORGANICO.md — 15 roteiros iniciais e checklist de distribuição
 
@@ -18,7 +18,7 @@ Abra index.html no navegador do computador ou celular via servidor estático. To
 ## Publicação gratuita com Netlify Drop
 1. Faça download desta pasta do repositório, preservando seus arquivos. Se baixar o repositório inteiro em ZIP, extraia e entre na subpasta guias-interativos.
 2. Acesse https://app.netlify.com/drop e arraste **a pasta guias-interativos**, não o repositório inteiro. O site de portfólio em outras pastas não deve ser publicado junto.
-3. Abra o endereço fornecido pela Netlify e teste filtros, cinco prévias, respostas, mobile, links, ortografia e política de privacidade.
+3. Abra o endereço fornecido pela Netlify e teste filtros, sete prévias, respostas, mobile, links, ortografia e política de privacidade.
 4. Somente após publicar materiais premium validados, configurar checkout e área de membros, atualize config.js com URLs reais. Não exponha o conteúdo pago em diretório público.
 
 A publicação não foi executada ou verificada por este projeto; requer acesso à sua conta Netlify.

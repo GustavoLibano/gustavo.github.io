@@ -27,22 +27,22 @@ function validSignature(raw,signature,secret){
 }
 async function callRpc(name, params) {
  const base=process.env.SUPABASE_URL?.replace(/\/+$/,"");
- const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ const secret=process.env.SUPABASE_SECRET_KEY;
  const response=await fetch(base+"/rest/v1/rpc/"+name,{
    method:"POST",
-   headers:{"content-type":"application/json","apikey":secret,"authorization":"Bearer "+secret},
+   headers:{"content-type":"application/json","apikey":secret},
    body:JSON.stringify(params)
  });
  if(!response.ok)throw new Error("Supabase RPC failed: "+response.status+" "+(await response.text()).slice(0,350));
 }
 async function sendInvite(email){
  const base=process.env.SUPABASE_URL?.replace(/\/+$/,"");
- const secret=process.env.SUPABASE_SERVICE_ROLE_KEY;
+ const secret=process.env.SUPABASE_SECRET_KEY;
  const redirect=process.env.LIBRARY_SITE_URL;
  if(!/^https:\/\//.test(redirect||""))return {sent:false,reason:"missing_library_url"};
  const response=await fetch(base+"/auth/v1/invite?redirect_to="+encodeURIComponent(redirect),{
    method:"POST",
-   headers:{"content-type":"application/json","apikey":secret,"authorization":"Bearer "+secret},
+   headers:{"content-type":"application/json","apikey":secret},
    body:JSON.stringify({email})
  });
  // Já cadastrado ou limite de envio: comprador pode usar link de login da biblioteca.
@@ -52,7 +52,7 @@ async function sendInvite(email){
 export default async function handler(request){
  if(request.method!=="POST")return json({error:"method_not_allowed"},405);
  const secret=process.env.KIWIFY_WEBHOOK_TOKEN;
- if(!secret||secret.length<24||!process.env.SUPABASE_URL||!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+ if(!secret||secret.length<24||!process.env.SUPABASE_URL||!process.env.SUPABASE_SECRET_KEY) {
     return json({error:"not_configured"},503);
  }
  const raw=await request.text();

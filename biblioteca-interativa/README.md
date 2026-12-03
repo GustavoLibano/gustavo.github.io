@@ -32,7 +32,7 @@ Não ative vendas até resolver estes itens.
 ## Passo 3 — Segredos da Netlify
 Configure apenas nas variáveis de ambiente do SEGUNDO site Netlify:
 - SUPABASE_URL: Project URL
-- SUPABASE_SERVICE_ROLE_KEY: chave service_role secreta do Supabase, somente servidor
+- SUPABASE_SECRET_KEY: chave moderna sb_secret_... do Supabase, somente servidor
 - KIWIFY_WEBHOOK_TOKEN: token aleatório de pelo menos 24 caracteres, usado também na Kiwify
 - KIWIFY_PRODUCT_GUARDA_ID: ID exato do produto cadastrado
 - LIBRARY_SITE_URL: URL pública do segundo site
@@ -48,6 +48,6 @@ Teste a liberação com seu e-mail, o login e a remoção do acesso ao reembolsa
 Na tabela public.guide_lessons insira product_slug (guarda, carro, fps, excel, tenis, natal ou ia), position, title, content_json e published. Exemplo content_json: {"text":"Conteúdo revisado da aula","steps":["Etapa 1","Etapa 2"],"tip":"Dica"}. A RLS impede acesso sem compra ativa do mesmo produto. Somente marque published=true quando o material tiver sido revisado.
 
 ## Segurança
-Não hospede conteúdos premium estáticos dentro de uma pasta pública do Netlify. Não compartilhe service_role nem o token do webhook. Use e-mail verificado para login. Configure domínio autorizado e SMTP antes de entregar a clientes. Para escala, acrescentar monitoramento/reconciliação via API da Kiwify.
+Não hospede conteúdos premium estáticos dentro de uma pasta pública do Netlify. Não compartilhe secret keys nem o token do webhook. Use e-mail verificado para login. Configure domínio autorizado e SMTP antes de entregar a clientes. Para escala, acrescentar monitoramento/reconciliação via API da Kiwify.
 
 Referências: https://supabase.com/docs/guides/auth/auth-email-passwordless ; https://docs.netlify.com/build/functions/get-started/ ; https://ajuda.kiwify.com.br/pt-br/article/como-funcionam-os-webhooks-2ydtgl/
